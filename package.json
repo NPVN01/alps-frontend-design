@@ -1,0 +1,10 @@
+{
+  "name": "alps-frontend-design",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Frontend-only design copies. No deployment or business connections.",
+  "scripts": {
+    "preview": "node tools/preview-server.mjs",
+    "verify": "node tools/check-design-package.mjs"
+  }
+}

@@ -1,0 +1,12 @@
+:root {
+  --alps-brand-navy: #17344d;
+  --alps-brand-blue: #2563eb;
+  --alps-surface: #ffffff;
+  --alps-background: #f8fafc;
+  --alps-text: #0f172a;
+  --alps-muted: #64748b;
+  --alps-border: #e2e8f0;
+  /* Owner/status colors are supplied by data. Do not infer an owner from row order. */
+  --alps-owner-angelo: #e3ffd6;
+  --alps-owner-hazel: #ffd6ef;
+}

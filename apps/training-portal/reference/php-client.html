@@ -1,0 +1,36 @@
+<script>
+(()=>{'use strict';const controlled=typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&new URLSearchParams(location.search).get('performanceTest')==='1';const pages=['Dashboard','Weekly Report','Summary Report','Website Inquiries','Centralized Pipeline',"Angelo's Pipeline","Hazel's Pipeline","Angelo's Deals","Hazel's Deals",'Closed-Lost Pipeline','Training Key Accounts','Training Checklist','Training Materials','Public Classes Data 2026','PC 2026','Account Receivables'],methods=['checkGoogleAuth','getCoordinatorDirectory','getDashboardData','getPagePayload','getWebsiteInquiries','getWeeklyInquiryAnalytics','updateSheetRow','deleteSheetRow','addNewPipelineLead','addNewDealRow','addNewTrainingChecklist'],queue=[];let timer=null,first=true,pending=null;
+ const screen=()=>{const h=document.querySelector('h1');return h&&pages.includes(h.textContent.trim())?h.textContent.trim():'Other';},pageFor=(name,args)=>name==='getDashboardData'?'Dashboard':name==='getWeeklyInquiryAnalytics'?'Weekly Report':name==='getWebsiteInquiries'?'Website Inquiries':pages.includes(args?.[0])?args[0]:name==='updateSheetRow'&&/PHILGEPS|Key Accounts/.test(String(args?.[0]))?'Training Key Accounts':screen();
+ function flush(){if(timer){clearTimeout(timer);timer=null;}if(!queue.length)return;const samples=queue.splice(0,10);try{fetch('performance.php',{method:'POST',credentials:'same-origin',cache:'no-store',keepalive:true,headers:{'Content-Type':'application/json','X-CSRF-Token':ALPS_HOST_BOOT_.csrf,...(controlled?{'X-ALPS-Performance-Test':'1'}:{})},body:JSON.stringify({samples})}).catch(()=>{});}catch{}if(queue.length)timer=setTimeout(flush,15000);}
+ function put(kind,page,method,duration,status){if(document.visibilityState==='hidden'&&kind!=='rpc')return;if(queue.length>=20)queue.shift();queue.push({kind,page:pages.includes(page)?page:'Other',method:methods.includes(method)?method:'Other',durationMs:Math.min(120000,Math.max(0,Math.round(duration))),status});if(!timer)timer=setTimeout(flush,15000);}
+ function afterPaint(fn){if(document.visibilityState==='hidden')return;requestAnimationFrame(()=>requestAnimationFrame(()=>{try{fn();}catch{}}));}
+ window.ALPS_TIMING_={start(name,args){const page=pageFor(name,args),read=['getPagePayload','getDashboardData','getWebsiteInquiries','getWeeklyInquiryAnalytics'].includes(name);return {name,page,at:performance.now(),background:read&&!pending&&!(first&&name==='getDashboardData')};},finish(ticket,ok){try{ticket.ok=ok;ticket.finishedAt=performance.now();if(ticket.background)return;put('rpc',ticket.page,ticket.name,performance.now()-ticket.at,ok?'ok':'error');}catch{}},paint(ticket){if(!ticket?.ok||ticket.background)return;afterPaint(()=>{const at=pending&&pending.page===ticket.page?pending.at:ticket.at;if(['getPagePayload','getDashboardData','getWebsiteInquiries','getWeeklyInquiryAnalytics'].includes(ticket.name)){put('render',ticket.page,ticket.name,performance.now()-ticket.finishedAt,'ok');if(pending?.page===ticket.page)put('screen',ticket.page,ticket.name,performance.now()-at,'ok');if(first&&ticket.name==='getDashboardData'){first=false;put('initial','Dashboard',ticket.name,performance.now(),'ok');}if(pending?.page===ticket.page)pending=null;}});}};
+ document.addEventListener('click',event=>{const button=event.target?.closest?.('button');if(!button)return;const label=(button.getAttribute('aria-label')||button.getAttribute('title')||button.textContent).trim();if(pages.includes(label))pending={page:label,at:performance.now()};if(label==='Edit'){const at=performance.now(),page=screen();afterPaint(()=>put('edit_open',page,'Other',performance.now()-at,'ok'));}},true);
+ window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});
+})();
+
+</script>
+<script>
+// Preserves the existing UI callback contract; every data call stays on Hostinger.
+(()=>{
+ const rawInvoke=async(name,args,refresh=null)=>{const ticket=window.ALPS_TIMING_?.start(name,args);try{const r=await fetch(ALPS_HOST_BOOT_.api,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-CSRF-Token':ALPS_HOST_BOOT_.csrf},body:JSON.stringify({method:name,args,requestId:crypto.randomUUID(),...(refresh?{refresh}:{})}),signal:AbortSignal.timeout(120000)});const result=await r.json();if(!r.ok||!result.ok)throw Error(result.error||'The hosted request could not be confirmed. Refresh to verify before repeating a save.');window.ALPS_TIMING_?.finish(ticket,!result.data?.error&&result.data?.success!==false);return {data:result.data,ticket};}catch(error){window.ALPS_TIMING_?.finish(ticket,false);throw error;}};
+
+ // Begin the read-only startup request while the browser loads framework
+ // scripts. Reuse each initial result once; polling/filters stay fresh reads.
+ const startup=rawInvoke('getTrainingStartup',[]).then(r=>r.data).catch(()=>null),used=new Set();
+ const invoke=async(name,args,refresh=null)=>{
+  const key=name==='checkGoogleAuth'?'auth':name==='getCoordinatorDirectory'?'directory':name==='getDashboardData'?'dashboard':null;
+  if(key&&!refresh&&!used.has(key)){
+   used.add(key);
+   const initial=key!=='dashboard'||args.length===1&&args[0]&&Object.keys(args[0]).every(k=>['courseStart','courseEnd'].includes(k))&&!args[0].courseStart&&!args[0].courseEnd;
+   if(initial){const ticket=window.ALPS_TIMING_?.start(name,args),data=await startup;
+    if(data?.[key]){window.ALPS_TIMING_?.finish(ticket,!data[key].error);return {data:data[key],ticket};}
+   }
+  }
+  return rawInvoke(name,args,refresh);
+ };
+ const chain=(success=()=>{},failure=()=>{},refresh=null)=>new Proxy({}, {get:(_target,key)=>key==='withRefreshContext'?value=>chain(success,failure,value):key==='withSuccessHandler'?handler=>chain(handler,failure,refresh):key==='withFailureHandler'?handler=>chain(success,handler,refresh):(...args)=>{invoke(String(key),args,refresh).then(({data,ticket})=>{const value=success(data);window.ALPS_TIMING_?.paint(ticket);return value;}).catch(error=>failure({message:error.message}));}});
+ window.google={script:{run:chain()}};
+ document.addEventListener('DOMContentLoaded',()=>{const banner=document.createElement('div');banner.setAttribute('role','status');banner.style.cssText='padding:10px;background:#fff7ed;color:#9a3412;text-align:center;font:13px sans-serif';banner.textContent='Design reference: production-only adapter, not loaded in preview.';if(banner.textContent)document.body.prepend(banner);});
+})();
+</script>

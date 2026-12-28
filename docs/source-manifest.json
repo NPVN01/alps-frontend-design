@@ -1,0 +1,15 @@
+{
+  "capturedAt": "2026-12-28T16:22:34.505697+00:00",
+  "scope": "Read-only frontend copy; no production database exported",
+  "trainingSourceSha256": "29583e251bb43dcc4aaba903ed5baf7969b9ba0340ec43ab9fcf5680a792770d",
+  "bridgeSourceSha256": "288f01df43fc86d0fcf77a18afdf5d95fd5ff7660290cebb9d1af1f9fc52b339",
+  "sanitizations": [
+    "Live Calendar shortcut replaced with a local placeholder",
+    "Generic example emails changed to example.invalid",
+    "Fictional preview transport injected before app scripts",
+    "Preview CSP blocks business network requests",
+    "Shared token and empty redesign stylesheet links added"
+  ],
+  "otherApps": "Five clearly marked reserved folders",
+  "automaticDeployment": false
+}
